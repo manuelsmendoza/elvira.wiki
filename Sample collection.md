@@ -21,7 +21,11 @@ BGI. The total RNA mass was measured using a Qubit fluorometer, and the
 RNA Integrity Number (RIN) was calculated by electrophoresis migration
 using Agilent Bioanalyzer. For molluscan samples, the RIN should be
 corrected considering the co-migration of 18S and 28S rRNA in molluscs
-that may generate false poor-quality results (Adema 2021).
+that may generate false poor-quality results (Adema 2021). The standard
+quality thresholds used for RNA-Seq are: total RNA mass
+![\geq10\mu g](https://latex.codecogs.com/png.image?%5Cdpi%7B110%7D&space;%5Cbg_white&space;%5Cgeq10%5Cmu%20g "\geq10\mu g")
+and RIN
+![\geq7](https://latex.codecogs.com/png.image?%5Cdpi%7B110%7D&space;%5Cbg_white&space;%5Cgeq7 "\geq7").
 
     ## # A tibble: 4 × 3
     ##   Sample `Total RNA`   RIN
