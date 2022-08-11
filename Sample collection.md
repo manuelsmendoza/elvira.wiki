@@ -1,6 +1,4 @@
 
-# Sample collection and maintenance
-
 We sampled multiple wild *E. viridis* individuals (\>50) from a subtidal
 *Codium* spp. meadow settled on a granite outcrop ([Cabo Estai, Spain,
 42°10’5’’N 8°48’48’’W](https://goo.gl/maps/1xgJMprKcsn9Bq6t8)). After
