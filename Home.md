@@ -25,7 +25,7 @@ due to the limitations of our study: the limited number of samples, low
 quality of biological material that can compromise the subsequent
 computational analysis, and fragmented transcriptome of reference.
 
-### References
+**REFERENCES**
 
 <div id="refs" class="references csl-bib-body hanging-indent">
 
