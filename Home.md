@@ -185,6 +185,7 @@ the filtering condition, we explore the taxonomy of all the matches to
 find the most appropriate limits.
 
 ``` bash
+# Local alignment to identify the product
 blastp \
   -num_threads $SLURM_NTASKS \ 
   -task blastp-fast \
@@ -258,7 +259,7 @@ TrEMBL limited to molluscan entries.
 
 ``` bash
 blastp \
-  -num_threads $SLURM_NTASKS \ 
+  -num_threads $SLURM_NTASKS \
   -task blastp \
   -evalue 1e-6 \
   -max_hsps 1 \
@@ -275,6 +276,7 @@ protein domains from the filtered transcripts using
 al. 2021).
 
 ``` bash
+# Identify the different protein domains
 hmmsearch \
   --cpu $SLURM_NTASKS \
   --tblout sample.good.rmdup.slugs.seqdom.tsv \
@@ -299,6 +301,45 @@ identity = 60, minimum % of query coverage = 50; Gene Ontology evidence
 = Transfer all annotations; PFAM refinement = realign queries to the
 whole PFAM DB; and SMART annotation = Perform SMART annotation. The
 other options were set by default.
+
+## Additional steps
+
+**Overrepresented sequences analysis**: We extracted the overrepresented
+sequences identified using FastQC and aligned them to the Nucleotide
+database. The result is showed in the Table S2.
+
+``` r
+# Attach the packages
+library(fastqcr)
+library(dplyr)
+library(Biostrings)
+
+# Extract the overrepresented sequences and their abundance
+overseq_tbl <- full_join(
+  qc_plot(qc_read("sample_1_fastqc.zip"), "Overrepresented sequences") %>% select(Sequence, Count) %>% rename("frcts" = Count),
+  qc_plot(qc_read("sample_2_fastqc.zip"), "Overrepresented sequences") %>% select(Sequence, Count) %>% rename("rvcts" = Count)
+  )
+
+# Export overrepresented sequences
+overseq <- DNAStringSet(overseq_tbl %>% pull(Sequence))
+names(overseq) <- paste0("ELVIRA_OVERSEQ-", 1:nrow(overseq_tbl))
+writeXStringSet(x = overseq, filepath = "sample.overseq.fna", append = FALSE)
+```
+
+``` bash
+# Align the overrepresented sequences to the Nucleotide database 
+blastn \
+  -num_threads $SLURM_NTASKS \
+  -task blastn-short \
+  -db nt \
+  -query sample.overseq.fna
+  -out sample.overseq.nt.tsv \
+  -evalue 1e-3 \
+  -outfmt 6 \
+  -perc_identity 75 \
+  -max_target_seqs 1 \
+  -max_hsps 1
+```
 
 # References
 
