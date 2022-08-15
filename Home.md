@@ -287,6 +287,19 @@ hmmsearch \
   sample.good.rmdup.slugs.faa
 ```
 
+**STEP 9**:
+
+**STEP 10**: Additional functional annotation using a orthologs
+database. After filtering the sequencing and obtained the final
+transcriptome (`sample.good.rmdup.slugs.faa`) we sent it for functional
+annotation using the [eggNOG webportal](http://eggnog-mapper.embl.de)
+(Huerta-Cepas et al. 2019; Cantalapiedra et al. 2021) with the following
+options: protein sequences, minimum hit e-value = 1e-6; percentage
+identity = 60, minimum % of query coverage = 50; Gene Ontology evidence
+= Transfer all annotations; PFAM refinement = realign queries to the
+whole PFAM DB; and SMART annotation = Perform SMART annotation. The
+other options were set by default.
+
 # References
 
 <div id="refs" class="references csl-bib-body hanging-indent">
@@ -304,6 +317,15 @@ Molecular Biology* 215 (3): 403–10.
 Camacho, Christiam, George Coulouris, Vahram Avagyan, Ning Ma, Jason
 Papadopoulos, Kevin Bealer, and Thomas L Madden. 2009. “BLAST+:
 Architecture and Applications.” *BMC Bioinformatics* 10 (1): 1–9.
+
+</div>
+
+<div id="ref-cantalapiedra2021eggnogmapper" class="csl-entry">
+
+Cantalapiedra, Carlos P, Ana Hernández-Plaza, Ivica Letunic, Peer Bork,
+and Jaime Huerta-Cepas. 2021. “eggNOG-Mapper V2: Functional Annotation,
+Orthology Assignments, and Domain Prediction at the Metagenomic Scale.”
+*Molecular Biology and Evolution* 38 (12): 5825–29.
 
 </div>
 
@@ -363,6 +385,16 @@ Händeler, Katharina, Yvonne P Grzymbowski, Patrick J Krug, and Heike
 Wägele. 2009. “Functional Chloroplasts in Metazoan Cells-a Unique
 Evolutionary Strategy in Animal Life.” *Frontiers in Zoology* 6 (1):
 1–18.
+
+</div>
+
+<div id="ref-huerta2019eggnogort" class="csl-entry">
+
+Huerta-Cepas, Jaime, Damian Szklarczyk, Davide Heller, Ana
+Hernández-Plaza, Sofia K Forslund, Helen Cook, Daniel R Mende, et al.
+2019. “eggNOG 5.0: A Hierarchical, Functionally and Phylogenetically
+Annotated Orthology Resource Based on 5090 Organisms and 2502 Viruses.”
+*Nucleic Acids Research* 47 (D1): D309–14.
 
 </div>
 
