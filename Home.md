@@ -25,7 +25,7 @@ due to the limitations of our study: the limited number of samples, low
 quality of biological material that can compromise the subsequent
 computational analysis, and fragmented transcriptome of reference.
 
-# Transcriptome assembly and annotation
+# Reference generation
 
 **STEP 0**: Create the conda environment. In our analysis we used
 `miniconda3 v4.11.0`. This analysis was done using a high-performance
