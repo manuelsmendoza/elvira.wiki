@@ -258,6 +258,7 @@ et al. 2021), UniProt TrEMBL (UniProt Consortium 2021) and UniProt
 TrEMBL limited to molluscan entries.
 
 ``` bash
+# Identify the homologous proteins 
 blastp \
   -num_threads $SLURM_NTASKS \
   -task blastp \
@@ -289,7 +290,29 @@ hmmsearch \
   sample.good.rmdup.slugs.faa
 ```
 
-**STEP 9**:
+**STEP 9**: Gene Ontology annotation. We predicted the GO associated
+with each transcript using the homologous proteins (STEP 7 using TrEMBL
+DB) and the protein domains (STEP 8). Additionally, we required a extra
+file containing the conversion between protein accession and the GO IDs;
+this information can be download using the [ID mapping
+tool](https://www.uniprot.org/id-mapping).
+
+``` bash
+# Extract the protein accessions to convert into GO IDs
+awk '{print $1}' sample.good.rmdup.slugs.trembl.tsv | sort -u > sample.good.rmdup.slugs.prot2go.tsv
+```
+
+``` r
+# Attach the packages
+library(elvira)
+
+# Add GO annotations to the transcripts 
+go_annotation(
+  trans_blast = "sample.good.rmdup.slugs.trembl.tsv",
+  trans_hmm   = "sample.good.rmdup.slugs.seqdom.tsv",
+  unip_goid   = "sample.good.rmdup.slugs.prot2go.tsv"
+)
+```
 
 **STEP 10**: Additional functional annotation using a orthologs
 database. After filtering the sequencing and obtained the final
