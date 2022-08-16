@@ -307,11 +307,14 @@ awk '{print $1}' sample.good.rmdup.slugs.trembl.tsv | sort -u > sample.good.rmdu
 library(elvira)
 
 # Add GO annotations to the transcripts 
-go_annotation(
-  trans_blast = "sample.good.rmdup.slugs.trembl.tsv",
-  trans_hmm   = "sample.good.rmdup.slugs.seqdom.tsv",
+txann <- go_annotation( 
+  trans_blast = "sample.good.rmdup.slugs.trembl.tsv", 
+  trans_hmm   = "sample.good.rmdup.slugs.seqdom.tsv", 
   unip_goid   = "sample.good.rmdup.slugs.prot2go.tsv"
-)
+  )
+
+# Export the annotation
+write_delim(txann, file = "sample.good.rmdup.slugs.trans2go.tsv", delim = "\t", col_names = FALSE)
 ```
 
 **STEP 10**: Additional functional annotation using a orthologs
@@ -327,9 +330,9 @@ other options were set by default.
 
 ## Additional steps
 
-**Overrepresented sequences analysis**: We extracted the overrepresented
-sequences identified using FastQC and aligned them to the Nucleotide
-database. The result is showed in the Table S2.
+**Over-represented sequences analysis**: We extracted the
+overrepresented sequences identified using FastQC and aligned them to
+the Nucleotide database. The result is showed in the Table S2.
 
 ``` r
 # Attach the packages
@@ -362,6 +365,21 @@ blastn \
   -perc_identity 75 \
   -max_target_seqs 1 \
   -max_hsps 1
+```
+
+**Sequence fragmentation**: We checked if the transcript were assembled
+completely and the proteins coverage (we required the alignment obtained
+in the STEP 7).
+
+``` r
+# Calculate fragmentation and protein coverage
+trans_frag <- check_completeness(
+  prot_seqs  = "sample.good.rmdup.slugs.faa",
+  prot_blast = "sample.good.rmdup.slugs.nr.tsv"
+)
+
+# Export the result
+write_delim(trans_frag, file = "sample.fragmentation.tsv", delim = "\t", append = FALSE, col_names = TRUE)
 ```
 
 # References
