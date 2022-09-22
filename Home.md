@@ -367,9 +367,9 @@ blastn \
   -max_hsps 1
 ```
 
-**Sequence fragmentation**: We checked if the transcript were assembled
-completely and the proteins coverage (we required the alignment obtained
-in the STEP 7).
+**Transcriptome fragmentation**: We checked if the transcript were
+assembled completely and the proteins coverage (we required the
+alignment obtained in the STEP 7).
 
 ``` r
 # Calculate fragmentation and protein coverage
@@ -380,6 +380,94 @@ trans_frag <- check_completeness(
 
 # Export the result
 write_delim(trans_frag, file = "sample.fragmentation.tsv", delim = "\t", append = FALSE, col_names = TRUE)
+```
+
+# Orthogroups detection and characterisation
+
+**Orthogroups detection**:
+
+``` bash
+# Create a dump directory to store the different transcriptomes
+mkdir ref_sequences
+
+# Run OrthoFinder
+orthofinder \
+  -f ref_sequences \
+  -a $SLURM_NTASKS \
+  -M msa \
+  -T raxml-ng \
+  -o slugs_ortphy
+```
+
+**Orthogroups gene-ontology enrichment**
+
+``` r
+# Attach the libraries
+library(topGO)
+library(readr)
+library(dplyr)
+library(stringr)
+
+# Load the Orthogroups information
+cnames      <- c("Orthogroup", "ACA", "ECH", "ECO", "ECR", "EOR", "ETI", "EVI", "OVI", "POC")
+orthogroups <- read_delim(file = "orthofinder_dir/Orthogroups.tsv", delim = "\t", col_names = cnames, skip = 1) 
+
+# Load ELVIRA annotation
+txannotation <- readMappings(file = "sample.good.rmdup.slugs.trans2go.tsv", sep = "\t", IDsep = ";")  
+```
+
+``` r
+# Pick up the genes of interest
+# KLEPTOPLASTY
+txsubset <- orthogroups %>% 
+  filter(is.na(ACA), is.na(OVI), !is.na(ECO), !is.na(EOR), !is.na(ECR), !is.na(ETI), !is.na(ECH), !is.na(EVI), !is.na(POC)) %>%
+  pull(EVI) 
+
+# LONG-TERM RETAINERS
+txsubset <- orthogroups %>% 
+  filter(is.na(ACA), is.na(OVI), is.na(ECO), is.na(EOR), !is.na(ECR), !is.na(ETI), !is.na(ECH), !is.na(EVI), !is.na(POC)) %>%
+  pull(EVI) 
+
+# LTR ULVOPHYCEAE-FEEDER
+txsubset <- orthogroups %>% 
+  filter(is.na(ACA), is.na(OVI), is.na(ECO), is.na(EOR), !is.na(ECR), !is.na(ETI), is.na(ECH), !is.na(EVI), !is.na(POC)) %>%
+  pull(EVI) 
+
+# Select the genes of interest 
+txsubset <- unlist(str_split(string = txsubset, pattern = ", "))
+txsubset <- factor(as.integer(names(txannotation) %in% txsubset))
+names(txsubset) <- names(txannotation)
+```
+
+``` r
+# Perform GO-term enrichment
+# Biological Process
+bp_godata <- new("topGOdata", ontology = "BP", allGenes = txsubset, annot = annFUN.gene2GO, gene2GO = txannotation)
+bp_enrichment <- runTest(object = bp_godata, algorithm = "weight01", statistic = "t")
+bp_enrichment <- GenTable(object = bp_godata, pvalue = bp_enrichment, topNodes = 2583)
+
+# Cellular Component
+cc_godata <- new("topGOdata", ontology = "CC", allGenes = txsubset, annot = annFUN.gene2GO, gene2GO = txannotation)
+cc_enrichment <- runTest(object = cc_godata, algorithm = "weight01", statistic = "t")
+cc_enrichment <- GenTable(object = cc_godata, pvalue = cc_enrichment, topNodes = 683)
+
+# Molecular Function
+mf_godata <- new("topGOdata", ontology = "MF", allGenes = txsubset, annot = annFUN.gene2GO, gene2GO = txannotation)
+mf_enrichment <- runTest(object = mf_godata, algorithm = "weight01", statistic = "t")
+mf_enrichment <- GenTable(object = mf_godata, pvalue = mf_enrichment, topNodes = 1606)
+
+# Binding enrichment result
+go_enrichment <- tibble(bind_rows(
+  bp_enrichment %>% mutate("go_class" = "BP"),
+  cc_enrichment %>% mutate("go_class" = "CC"),
+  mf_enrichment %>% mutate("go_class" = "MF")
+)) %>%
+  mutate(pvalue   = str_replace(string = pvalue, pattern = "< ", replacement = ""),
+         pvalue   = as.numeric(pvalue),
+         go_class = factor(go_class, levels = c("BP", "CC", "MF")))
+
+# Export the result
+write_delim(x = go_enrichment, file = "go_enrichment.tsv", delim = "\t", append = FALSE, col_names = TRUE)
 ```
 
 # References
