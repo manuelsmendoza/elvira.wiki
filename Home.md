@@ -395,8 +395,32 @@ orthofinder \
   -f ref_sequences \
   -a $SLURM_NTASKS \
   -M msa \
+  -A mafft \
   -T raxml-ng \
   -o slugs_ortphy
+  
+# Estimate the substitution model
+modeltest-ng \
+  --force \
+  --processes $SLURM_NTASKS \ 
+  --datatype aa \
+  --input slugs_ortphy/*/MultipleSequenceAlignments/SpeciesTreeAlignment.fa \
+  --output SpeciesTreeAlignment.model \
+  --topology ml \
+  --frequencies e \
+  --model-het f \
+  --template raxml
+
+# Build the ML tree
+raxml-ng \
+  --redo \
+  --threads $SLURM_NTASKS \
+  --all \
+  --check \
+  --msa slugs_ortphy/*/MultipleSequenceAlignments/SpeciesTreeAlignment.fa \
+  --model MODEL \
+  --blopt nr_safe \
+  --bs-trees 10000 
 ```
 
 **Orthogroups gene-ontology enrichment**
