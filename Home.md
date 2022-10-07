@@ -382,7 +382,7 @@ trans_frag <- check_completeness(
 write_delim(trans_frag, file = "sample.fragmentation.tsv", delim = "\t", append = FALSE, col_names = TRUE)
 ```
 
-# Orthogroups detection and characterisation
+# Orthogroups selection and tree construction
 
 **Orthogroups detection**:
 
